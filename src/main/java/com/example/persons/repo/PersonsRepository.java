@@ -1,31 +1,24 @@
 package com.example.persons.repo;
 
 import com.example.persons.domain.Person;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import com.example.persons.domain.PersonId;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public class PersonsRepository {
+public interface PersonsRepository extends JpaRepository<Person, PersonId> {
 
-    @PersistenceContext
-    private EntityManager em;
+    // CRUD уже есть в JpaRepository (save, findAll, deleteById и т.д.)
 
-    // По заданию нужен метод getPersonsByCity(String city).
-    // Делаем фильтрацию на стороне БД (JPQL), что эффективнее, чем тащить всех и фильтровать в памяти.
-    public List<Person> getPersonsByCity(String city) {
-        return em.createQuery("""
-                SELECT p FROM Person p
-                WHERE LOWER(p.cityOfLiving) = LOWER(:city)
-                """, Person.class)
-                .setParameter("city", city)
-                .getResultList();
-    }
+    // 1) По городу
+    List<Person> findByCityOfLiving(String city);
 
-    // Дополнительно пригодится: сохранить/обновить
-    public Person save(Person p) {
-        return em.merge(p);
-    }
+    // 2) Возраст меньше переданного age, сортировка по возрастанию
+    List<Person> findByAgeLessThanOrderByAgeAsc(int age);
+
+    // 3) Имя + фамилия → Optional<Person>
+    Optional<Person> findByNameAndSurname(String name, String surname);
 }
